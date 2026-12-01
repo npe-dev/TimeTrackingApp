@@ -315,7 +315,7 @@ import AppLayout from '@/layouts/AppLayout.vue';
 import DateTimeInput from '@/components/DateTimeInput.vue';
 import { useAuth } from '@/composables/useAuth';
 import { useApi } from '@/composables/useApi';
-import { useTimer } from '@/composables/useTimer';
+import { useTimer, serverNow } from '@/composables/useTimer';
 import { useProjects } from '@/composables/useProjects';
 import { useBoard } from '@/composables/useBoard';
 
@@ -364,7 +364,7 @@ function stopTimerDisplay() {
 function updateElapsed() {
   if (!displayEntry.value?.start_time) return;
   const start = new Date(displayEntry.value.start_time).getTime();
-  elapsedSeconds.value = Math.max(0, Math.floor((Date.now() - start) / 1000));
+  elapsedSeconds.value = Math.max(0, Math.floor((serverNow() - start) / 1000));
   // While the idle alert is flashing the title, don't clobber it with the clock.
   if (!idleAlerting) {
     document.title = `${formattedTimer.value} - Time Tracking`;

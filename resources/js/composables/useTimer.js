@@ -3,16 +3,36 @@ import { useApi } from './useApi';
 
 const runningEntry = ref(null);
 
+// Server clock minus browser clock, in ms. start_time is stamped by the server,
+// so elapsed time must be measured against the server's clock, not Date.now().
+let clockOffset = 0;
+
+function syncClock(entry, sentAt) {
+    if (!entry?.server_now) return;
+    const receivedAt = Date.now();
+    clockOffset = entry.server_now - (sentAt + receivedAt) / 2;
+}
+
+export function serverNow() {
+    return Date.now() + clockOffset;
+}
+
 export function useTimer() {
     const api = useApi();
     let heartbeatInterval = null;
 
     async function checkRunning() {
-        runningEntry.value = await api.get('/entries/running');
+        const sentAt = Date.now();
+        const entry = await api.get('/entries/running');
+        syncClock(entry, sentAt);
+        runningEntry.value = entry;
     }
 
     async function start(data = {}) {
-        runningEntry.value = await api.post('/entries/start', data);
+        const sentAt = Date.now();
+        const entry = await api.post('/entries/start', data);
+        syncClock(entry, sentAt);
+        runningEntry.value = entry;
         startHeartbeat();
         return runningEntry.value;
     }

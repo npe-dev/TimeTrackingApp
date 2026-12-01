@@ -35,7 +35,7 @@ class TimeEntryController extends Controller
     {
         $entry = TimerService::running($request->user());
 
-        return $entry ? $this->formatEntry($entry) : null;
+        return $entry ? $this->withServerNow($this->formatEntry($entry)) : null;
     }
 
     public function start(Request $request)
@@ -53,7 +53,19 @@ class TimeEntryController extends Controller
             $request->description ?? '',
         );
 
-        return $this->formatEntry($entry->load(['project', 'task']));
+        return $this->withServerNow($this->formatEntry($entry->load(['project', 'task'])));
+    }
+
+    /**
+     * Stamp the server's current time (epoch ms) on a running-timer response so
+     * the client can measure its clock offset; otherwise a browser clock that
+     * differs from the server's makes the live clock start at a non-zero value.
+     */
+    private function withServerNow(array $arr): array
+    {
+        $arr['server_now'] = Carbon::now()->getTimestampMs();
+
+        return $arr;
     }
 
     public function stop(Request $request)
