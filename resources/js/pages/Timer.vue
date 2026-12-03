@@ -337,6 +337,11 @@ const displayEntry = computed(() =>
 const elapsedSeconds = ref(0);
 let timerInterval = null;
 const originalTitle = document.title;
+// True while the idle alert flashes the tab title. Declared here, before the
+// immediate displayEntry watcher below calls updateElapsed(), which reads it —
+// declaring it later threw "Cannot access before initialization" when the
+// page opened with a timer already running.
+let idleAlerting = false;
 
 const formattedTimer = computed(() => {
   const s = elapsedSeconds.value;
@@ -649,7 +654,7 @@ let idleStartTime = null;
 // ─── Background-tab attention grabbers ──────────────────────────
 // A browser can't force-focus a background tab, so instead we (1) post a
 // desktop notification, (2) flash the tab title, and (3) beep.
-let idleAlerting = false;
+// (idleAlerting is declared up with the timer display, which reads it.)
 let titleFlashInterval = null;
 let idleNotification = null;
 
