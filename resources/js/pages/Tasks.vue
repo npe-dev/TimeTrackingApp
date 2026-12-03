@@ -214,7 +214,7 @@
                   @dragstart="onDragStart($event, task, column.id)"
                   @dragend="onDragEnd"
                   class="task-card bg-neutral-800/90 rounded-lg border border-white/5 shadow-sm p-3 cursor-move group"
-                  :class="{ 'task-card-done': isTaskDone(task) }"
+                  :class="{ 'task-card-done': isTaskDone(task), 'card-running': isTimerRunningForTask(task.id) }"
                   @click="openTaskModal(task)"
                 >
                   <!-- Card Top Row -->
@@ -295,6 +295,7 @@
                 <template v-for="subtask in visibleSubtasks(task)" :key="'sub-' + subtask.id">
                   <div
                     class="subtask-card bg-neutral-800/70 rounded-lg border border-white/5 shadow-sm p-2.5 ml-6 group"
+                    :class="{ 'card-running': isTimerRunningForTask(subtask.id) }"
                   >
                     <div class="flex items-center gap-2">
                       <input
@@ -2192,6 +2193,16 @@ onUnmounted(() => {
 .task-card-done {
   background-color: rgba(38, 38, 38, 0.6);
   opacity: 0.6;
+}
+
+/* Card with the running timer: same gray as other cards, just lighter */
+.card-running {
+  background-color: rgba(82, 82, 82, 0.95); /* neutral-600 vs neutral-800 for normal cards */
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+.subtask-card.card-running:hover {
+  background-color: rgba(96, 96, 96, 0.95);
 }
 
 .task-done-checkbox {
