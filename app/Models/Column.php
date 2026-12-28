@@ -9,6 +9,9 @@ use Illuminate\Support\Facades\Auth;
 
 class Column extends Model
 {
+    // Keep in sync with MAX_COLUMNS in resources/js/pages/Tasks.vue.
+    public const MAX_PER_BOARD = 15;
+
     protected $fillable = ['board_id', 'name', 'position'];
 
     protected static function booted(): void

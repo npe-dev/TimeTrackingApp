@@ -386,8 +386,9 @@
 
         <!-- Add Column Button -->
         <div
-          v-if="columns.length < 5"
-          class="flex-shrink-0 w-80"
+          v-if="board && columns.length < MAX_COLUMNS"
+          class="flex-shrink-0"
+          :class="addingColumn ? 'w-80' : 'w-12'"
         >
           <div v-if="addingColumn" class="bg-neutral-950/70 backdrop-blur-md border border-white/10 rounded-2xl shadow-lg p-4 space-y-2">
             <input
@@ -416,9 +417,11 @@
           <button
             v-else
             @click="startAddColumn"
-            class="w-full bg-neutral-900/40 backdrop-blur-md rounded-2xl border-2 border-dashed border-white/15 hover:border-white/30 hover:bg-neutral-900/60 text-gray-300 hover:text-white text-sm font-medium py-10 transition-all"
+            title="Add column"
+            aria-label="Add column"
+            class="w-full bg-neutral-900/40 backdrop-blur-md rounded-2xl border-2 border-dashed border-white/15 hover:border-white/30 hover:bg-neutral-900/60 text-gray-300 hover:text-white text-2xl leading-none font-medium py-10 transition-all"
           >
-            + Add column
+            +
           </button>
         </div>
       </div>
@@ -1015,6 +1018,8 @@ async function loadBoard() {
 // ─── Column Management ─────────────────────────────────────────────
 
 const openColumnMenu = ref(null);
+// Keep in sync with Column::MAX_PER_BOARD on the backend.
+const MAX_COLUMNS = 15;
 const addingColumn = ref(false);
 const newColumnName = ref('');
 const newColumnInput = ref(null);
@@ -1029,7 +1034,15 @@ function toggleColumnMenu(colId) {
 function startAddColumn() {
   addingColumn.value = true;
   newColumnName.value = '';
-  nextTick(() => newColumnInput.value?.focus());
+  nextTick(() => {
+    scrollBoardToEnd();
+    newColumnInput.value?.focus();
+  });
+}
+
+function scrollBoardToEnd() {
+  const el = boardContainer.value;
+  if (el) el.scrollLeft = el.scrollWidth;
 }
 
 async function createColumn() {
@@ -1038,11 +1051,13 @@ async function createColumn() {
   await api.post('/columns', {
     board_id: selectedBoardId.value,
     name,
-    position: columns.value.length,
+    // max + 1, not length: deleting a column leaves gaps in the positions.
+    position: Math.max(-1, ...columns.value.map((c) => c.position)) + 1,
   });
   addingColumn.value = false;
   newColumnName.value = '';
   await loadBoard();
+  nextTick(scrollBoardToEnd);
 }
 
 function startRenameColumn(col) {

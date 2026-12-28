@@ -16,7 +16,11 @@ class ColumnController extends Controller
     public function store(Request $request)
     {
         // 404s (via the owner global scope) if the board isn't the user's.
-        Board::findOrFail($request->board_id);
+        $board = Board::findOrFail($request->board_id);
+
+        if ($board->columns()->count() >= Column::MAX_PER_BOARD) {
+            return response()->json(['error' => 'A board can have at most '.Column::MAX_PER_BOARD.' columns.'], 422);
+        }
 
         return Column::create([
             'board_id' => $request->board_id,
