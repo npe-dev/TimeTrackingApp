@@ -42,6 +42,11 @@
         </button>
       </form>
 
+      <p class="text-center mt-6 text-sm">
+        <router-link :to="{ name: 'forgot-password' }" class="font-semibold text-indigo-600 hover:text-purple-600">
+          Forgot your password?
+        </router-link>
+      </p>
     </div>
   </div>
 </template>

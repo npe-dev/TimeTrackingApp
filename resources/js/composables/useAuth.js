@@ -26,11 +26,23 @@ export function useAuth() {
         router.push(redirect || { name: 'tasks' });
     }
 
+    async function requestPasswordReset(email) {
+        await axios.get('/sanctum/csrf-cookie', { baseURL: '/' });
+        const { data } = await axios.post('/forgot-password', { email });
+        return data.message;
+    }
+
+    async function resetPassword(payload) {
+        await axios.get('/sanctum/csrf-cookie', { baseURL: '/' });
+        const { data } = await axios.post('/reset-password', payload);
+        return data.message;
+    }
+
     async function logout() {
         await axios.post('/logout');
         user.value = null;
         router.push({ name: 'login' });
     }
 
-    return { user, fetchUser, login, logout };
+    return { user, fetchUser, login, logout, requestPasswordReset, resetPassword };
 }

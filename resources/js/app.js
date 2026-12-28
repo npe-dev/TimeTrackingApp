@@ -19,6 +19,18 @@ const routes = [
         meta: { guest: true },
     },
     {
+        path: '/forgot-password',
+        name: 'forgot-password',
+        component: () => import('./pages/ForgotPassword.vue'),
+        meta: { guest: true },
+    },
+    {
+        // No guest meta: an emailed link must also work while signed in.
+        path: '/reset-password',
+        name: 'reset-password',
+        component: () => import('./pages/ResetPassword.vue'),
+    },
+    {
         path: '/',
         name: 'home',
         component: () => import('./pages/Landing.vue'),

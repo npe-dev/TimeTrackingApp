@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Auth\AuthController;
+use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\BoardController;
 use App\Http\Controllers\BoardMemberController;
@@ -22,8 +23,12 @@ use Illuminate\Support\Facades\Route;
 
 // Auth routes (public)
 // Public self-registration is disabled — accounts are created by an admin
-// via POST /api/admin/users (invite). Only login remains public.
+// via POST /api/admin/users (invite). Only login and password reset are public.
 Route::post('/login', [AuthController::class, 'login']);
+Route::middleware('throttle:10,1')->group(function () {
+    Route::post('/forgot-password', [PasswordResetController::class, 'sendLink']);
+    Route::post('/reset-password', [PasswordResetController::class, 'reset']);
+});
 
 // Background status is now per-board (protected), this stub keeps old clients happy
 Route::get('/settings/background/status', fn() => response()->json(['exists' => false]));
