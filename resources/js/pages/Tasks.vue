@@ -1835,6 +1835,9 @@ async function toggleTaskTimer(task) {
     });
   }
   await checkRunning();
+  // Starting/stopping a timer can trigger automations (move card, add label…).
+  // Reload so those server-side changes show without a manual refresh.
+  await loadBoard();
 }
 
 // ─── Formatting Helpers ────────────────────────────────────────────

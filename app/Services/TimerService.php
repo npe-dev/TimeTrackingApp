@@ -34,11 +34,9 @@ class TimerService
         $now = Carbon::now();
 
         // Stop any running timer first.
-        TimeEntry::where('user_id', $user->id)
-            ->whereNull('end_time')
-            ->update(['end_time' => $now]);
+        static::stopAt($user, $now);
 
-        return TimeEntry::create([
+        $entry = TimeEntry::create([
             'project_id' => $projectId,
             'task_id' => $taskId,
             'description' => $description,
@@ -46,13 +44,48 @@ class TimerService
             'last_heartbeat' => $now,
             'user_id' => $user->id,
         ]);
+
+        static::fireAutomations('timer_started', $entry->task_id);
+
+        return $entry;
     }
 
     public static function stop(User $user): void
     {
-        TimeEntry::where('user_id', $user->id)
-            ->whereNull('end_time')
-            ->update(['end_time' => Carbon::now()]);
+        static::stopAt($user, Carbon::now());
+    }
+
+    /** Stop the user's running timer at the given moment (e.g. backdated to idle start). */
+    public static function stopAt(User $user, $endTime): void
+    {
+        $running = TimeEntry::where('user_id', $user->id)->whereNull('end_time')->get();
+
+        foreach ($running as $entry) {
+            $entry->update(['end_time' => $endTime]);
+            static::fireAutomations('timer_stopped', $entry->task_id);
+        }
+    }
+
+    /**
+     * Run the card's board automations for a timer event (timer_started /
+     * timer_stopped). Only timers on a card can trigger them. A subtask's timer
+     * acts on its parent card, the one shown on the board.
+     */
+    public static function fireAutomations(string $event, ?int $taskId): void
+    {
+        if (! $taskId) {
+            return;
+        }
+
+        $task = Task::find($taskId);
+        if ($task?->parent_task_id) {
+            $task = Task::find($task->parent_task_id);
+        }
+        if (! $task || ! $task->column_id) {
+            return;
+        }
+
+        AutomationService::run($event, ['task_id' => $task->id, 'column_id' => $task->column_id]);
     }
 
     public static function running(User $user): ?TimeEntry

@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Models\TimeEntry;
+use App\Services\TimerService;
 use Illuminate\Console\Command;
 
 class StopStaleTimers extends Command
@@ -29,6 +30,7 @@ class StopStaleTimers extends Command
             // Backdate the stop to the last known activity so idle time isn't counted,
             // matching the client-side stopAt(idleStartTime) behaviour.
             $entry->update(['end_time' => $entry->last_heartbeat ?? $entry->start_time]);
+            TimerService::fireAutomations('timer_stopped', $entry->task_id);
         }
 
         $this->info("Stopped {$stale->count()} stale timer(s).");

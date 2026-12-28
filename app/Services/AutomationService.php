@@ -133,6 +133,8 @@ class AutomationService
             'card_created' => $eventType === 'task_created' && (! isset($config['column_id']) || $config['column_id'] == $context['column_id']),
             'card_added_to', 'card_moved_into' => $eventType === 'task_moved' && ($context['new_column_id'] ?? null) == ($config['column_id'] ?? null),
             'card_moved_out' => $eventType === 'task_moved' && ($context['old_column_id'] ?? null) == ($config['column_id'] ?? null),
+            'timer_started' => $eventType === 'timer_started',
+            'timer_stopped' => $eventType === 'timer_stopped',
             'due_date_set' => $eventType === 'task_updated' && ($context['due_date_changed'] ?? false) && ! empty($context['new_due_date']),
             default => false,
         };

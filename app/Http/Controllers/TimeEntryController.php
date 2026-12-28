@@ -77,9 +77,7 @@ class TimeEntryController extends Controller
 
     public function stopAt(Request $request)
     {
-        TimeEntry::where('user_id', $request->user()->id)
-            ->whereNull('end_time')
-            ->update(['end_time' => $request->end_time]);
+        TimerService::stopAt($request->user(), $request->end_time);
 
         return response()->json(['success' => true]);
     }

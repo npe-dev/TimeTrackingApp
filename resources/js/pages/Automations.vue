@@ -662,6 +662,8 @@ const triggerTypes = [
   { type: 'card_moved_into', icon: '\u27A1\uFE0F', label: 'Moved Into' },
   { type: 'card_moved_out', icon: '\u2B05\uFE0F', label: 'Moved Out' },
   { type: 'due_date_set', icon: '\uD83D\uDCC5', label: 'Due Date Set' },
+  { type: 'timer_started', icon: '\u25B6\uFE0F', label: 'Timer Started' },
+  { type: 'timer_stopped', icon: '\u23F9\uFE0F', label: 'Timer Stopped' },
   { type: 'due_date_relative', icon: '\u23F0', label: 'Due Date Relative' },
   { type: 'schedule', icon: '\uD83D\uDDD3\uFE0F', label: 'Schedule' },
 ];
@@ -685,6 +687,8 @@ function describeTrigger(trigger) {
     card_moved_into: 'When a card is moved into a column',
     card_moved_out: 'When a card is moved out of a column',
     due_date_set: 'When a due date is set',
+    timer_started: 'When a timer is started on a card',
+    timer_stopped: 'When a timer is stopped on a card',
     due_date_relative: `${trigger.days || '?'} day(s) ${trigger.direction || 'before'} due date`,
     schedule: describeSchedule(trigger),
   };
